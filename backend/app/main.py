@@ -55,6 +55,7 @@ def _handle_analyze(job: dict) -> None:
 
     # Import here to avoid circular imports
     from app.database import SessionLocal
+    from app.services.pipeline_utils import check_cancelled, words_for_segment
 
     db = SessionLocal()
     try:
@@ -70,6 +71,8 @@ def _handle_analyze(job: dict) -> None:
         # Step 1: Extract metadata
         update_job_progress(job_id, 10, "extracting_metadata")
         crud.update_project_status(db, project_id, crud.models.ProjectStatus.EXTRACTING)
+        if check_cancelled(db, project_id):
+            return
         metadata = extract_metadata(project.source_path, settings.ffprobe_path)
         crud.update_project_video_info(
             db, project_id,
@@ -96,11 +99,15 @@ def _handle_analyze(job: dict) -> None:
             language=transcription.get("language"),
             text=transcription.get("text"),
         )
+        if check_cancelled(db, project_id):
+            return
 
         # Step 3: Detect scenes
         update_job_progress(job_id, 55, "detecting_scenes")
         crud.update_project_status(db, project_id, crud.models.ProjectStatus.ANALYZING)
         scenes = detect_scenes(project.source_path)
+        if check_cancelled(db, project_id):
+            return
 
         # Step 4: Detect and rank clips
         update_job_progress(job_id, 70, "detecting_clips")
@@ -115,6 +122,8 @@ def _handle_analyze(job: dict) -> None:
             score_threshold=settings.score_threshold,
             max_clips=settings.max_clips,
         )
+        if check_cancelled(db, project_id):
+            return
 
         # Step 5: Rank
         update_job_progress(job_id, 85, "ranking")
@@ -124,7 +133,13 @@ def _handle_analyze(job: dict) -> None:
         # Step 6: Generate caption files for each clip
         update_job_progress(job_id, 90, "generating_captions")
         crud.update_project_status(db, project_id, crud.models.ProjectStatus.GENERATING)
+        from app.services import render_service
+        from app.services import scene_service as _scenes
+
         for clip in clips:
+            if check_cancelled(db, project_id):
+                return
+
             clip_record = crud.get_clip(db, clip_id=clip["id"])
             if not clip_record or not clip_record.transcript_text:
                 logger.warning(
@@ -137,34 +152,8 @@ def _handle_analyze(job: dict) -> None:
             clip_duration = max(0.0, clip_end - clip_start)
             clip_segments = []
 
-            def _words_for_segment(seg: dict) -> list:
-                """Return word-level timestamps for a segment.
-
-                If faster-whisper returned word timestamps, use them.
-                Otherwise, distribute the segment's words evenly across its
-                duration so caption boundaries still exist.
-                """
-                seg_words = seg.get("words") or []
-                if seg_words:
-                    return seg_words
-                text = (seg.get("text") or "").strip()
-                toks = text.split()
-                if not toks:
-                    return []
-                start = float(seg.get("start", 0))
-                end = float(seg.get("end", start + 0.1))
-                step = max(0.02, (end - start) / len(toks))
-                return [
-                    {
-                        "word": tok,
-                        "start": round(start + k * step, 3),
-                        "end": round(start + (k + 1) * step, 3),
-                    }
-                    for k, tok in enumerate(toks)
-                ]
-
             total_transcript_words = sum(
-                len(_words_for_segment(seg)) for seg in transcription.get("segments", [])
+                len(words_for_segment(seg)) for seg in transcription.get("segments", [])
             )
             logger.info(
                 f"Clip {clip['id']}: start={clip_start}, end={clip_end}, dur={clip_duration}, "
@@ -173,7 +162,7 @@ def _handle_analyze(job: dict) -> None:
             )
 
             for seg in transcription.get("segments", []):
-                seg_words = _words_for_segment(seg)
+                seg_words = words_for_segment(seg)
                 cut_words = []
                 seg_matched = 0
                 seg_filtered = 0
@@ -216,9 +205,9 @@ def _handle_analyze(job: dict) -> None:
                 crud.update_clip_render_paths(
                     db, clip_id=clip["id"], srt_path=caption_path
                 )
-                logger.info(f"Clip {clip['id']}: caption saved to {caption_path}")
-            else:
-                logger.warning(f"Clip {clip['id']}: no caption segments generated")
+                logger.info(
+                    f"Clip {clip['id']}: caption saved to {caption_path}"
+                )
 
         # Done
         update_job_progress(job_id, 100, "ready")

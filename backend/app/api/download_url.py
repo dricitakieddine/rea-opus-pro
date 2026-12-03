@@ -89,8 +89,20 @@ def download_url_video(
             ydl.download([url])
 
     except HTTPException:
+        # Clean up partial download on HTTP error (e.g., duration too long)
+        if file_path.exists():
+            try:
+                file_path.unlink()
+            except OSError:
+                pass
         raise
     except Exception as exc:
+        # Clean up partial download on any error
+        if file_path.exists():
+            try:
+                file_path.unlink()
+            except OSError:
+                pass
         logger.error("yt-dlp download failed for project %d: %s", project_id, exc)
         raise HTTPException(
             status_code=500,

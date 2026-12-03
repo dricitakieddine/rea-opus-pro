@@ -77,7 +77,7 @@ export function ClipCard({ clip, onUpdate, onDelete }: ClipCardProps) {
         {clip.score_reasons && (
           <div className="mb-3">
             <div className="score-chip mb-2">
-              <span className="score-value" style={{ color: scoreColor as any }}>
+              <span className={`score-value ${scoreColor}`}>
                 {clip.score}
               </span>
               <span className="score-label">{scoreLabel}</span>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Play, Download, RefreshCw, Copy } from "lucide-react";
 import { clipApi, renderApi, seoApi } from "@/services/api";
-import type { Clip } from "@/types";
+import type { Clip, ClipStatus, ProjectStatus } from "@/types";
 import { StatusBadge } from "@/components/StatusBadge";
 import { VideoPlayer } from "@/components/VideoPlayer";
 import { Timeline } from "@/components/Timeline";
@@ -129,7 +129,7 @@ export function ClipEditor() {
                   {clip.start_time.toFixed(1)}s &rarr; {clip.end_time.toFixed(1)}s ({clip.duration.toFixed(1)}s)
                 </p>
               </div>
-              <StatusBadge status={clip.status} />
+              <StatusBadge status={clip.status as ProjectStatus | ClipStatus} />
             </div>
             <div className="p-0">
               <div className="video-preview ratio-9-16">

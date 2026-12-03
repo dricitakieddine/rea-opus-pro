@@ -7,10 +7,10 @@ type ReframeControlsProps = {
 };
 
 export function ReframeControls({ clip, onUpdate }: ReframeControlsProps) {
-  const handleAspectRatio = async (ratio: "9:16" | "1:1" | "16:9") => {
+  const handleAspectRatio = async (ratio: string) => {
     if (!clip) return;
     try {
-      await clipApi.update(clip.id, { aspect_ratio: ratio });
+      await clipApi.update(clip.id, { aspect_ratio: ratio as "9:16" | "1:1" | "16:9" });
       onUpdate();
     } catch (err) {
       alert((err as Error).message || "Failed to update aspect ratio");
@@ -40,7 +40,7 @@ export function ReframeControls({ clip, onUpdate }: ReframeControlsProps) {
             {["9:16", "1:1", "16:9"].map((ratio) => (
               <button
                 key={ratio}
-                onClick={() => handleAspectRatio(ratio as any)}
+                onClick={() => handleAspectRatio(ratio)}
                 className={`ratio-btn ${
                   clip.aspect_ratio === ratio ? "active" : ""
                 }`}

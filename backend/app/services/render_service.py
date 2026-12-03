@@ -384,6 +384,12 @@ def render_clip(
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=600, cwd=output_dir)
 
     if result.returncode != 0:
+        # Clean up partial output file
+        if os.path.exists(output_path):
+            try:
+                os.remove(output_path)
+            except OSError:
+                pass
         logger.error("FFmpeg render failed: %s", result.stderr[-2000:])
         raise RuntimeError(
             f"FFmpeg render failed: {result.stderr.strip() or 'unknown error'}"

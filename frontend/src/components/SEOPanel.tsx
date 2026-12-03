@@ -1,3 +1,4 @@
+import React from "react";
 import { type Clip } from "@/types";
 import { Copy, RefreshCw } from "lucide-react";
 import { seoApi } from "@/services/api";
@@ -200,5 +201,3 @@ export function SEOPanel({ clip, onUpdate }: SEOPanelProps) {
     </div>
   );
 }
-
-import React from "react";

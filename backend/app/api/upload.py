@@ -56,6 +56,12 @@ def upload_video(
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
     except Exception as exc:
+        # Clean up partial upload
+        if file_path.exists():
+            try:
+                file_path.unlink()
+            except OSError:
+                pass
         raise HTTPException(
             status_code=500,
             detail=f"Failed to save uploaded file: {str(exc)}",

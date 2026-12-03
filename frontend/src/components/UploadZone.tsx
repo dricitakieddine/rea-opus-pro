@@ -111,7 +111,7 @@ export function UploadZone({ projectId, onUploadComplete }: UploadZoneProps) {
               <FileText className="w-4 h-4 mr-2" /> Change file
             </button>
             <button
-              onClick={() => {}}
+              onClick={() => onUploadComplete()}
               className="btn-primary btn-sm flex items-center gap-2"
             >
               Ready to analyze <ChevronRight className="w-4 h-4" />

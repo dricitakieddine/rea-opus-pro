@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Play, RefreshCw } from "lucide-react";
 import { projectApi, analyzeApi, statusApi } from "@/services/api";
-import type { Project } from "@/types";
+import type { Project, ProjectStatus } from "@/types";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ProcessingStages } from "@/components/ProcessingStages";
 import { UploadZone } from "@/components/UploadZone";
@@ -195,7 +195,7 @@ export function ProjectDetail() {
 
           {project.source_filename && (
             <ProcessingStages
-              status={project.status as any}
+              status={project.status as ProjectStatus}
               errorMessage={project.error_message || status?.error_message || null}
             />
           )}
@@ -210,7 +210,7 @@ export function ProjectDetail() {
                 <p className="text-caption text-muted">{project.description || "No description"}</p>
               </div>
               <div className="flex items-center gap-2">
-                <StatusBadge status={project.status as any} />
+                <StatusBadge status={project.status as ProjectStatus} />
                 {project.clip_count > 0 && (
                   <button
                     onClick={() => {

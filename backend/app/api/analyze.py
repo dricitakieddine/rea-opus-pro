@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from .. import crud
 from ..config import settings
 from ..database import get_db
+from ..services.pipeline_utils import check_cancelled, words_for_segment
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +50,8 @@ def start_analysis(
 
         # Step 1: Extract metadata
         crud.update_project_status(db, project_id, crud.models.ProjectStatus.EXTRACTING)
+        if check_cancelled(db, project_id):
+            return {"project_id": project_id, "status": "CANCELLED", "message": "Cancelled"}
         metadata = extract_metadata(project.source_path, settings.ffprobe_path)
         crud.update_project_video_info(
             db, project_id,
@@ -74,10 +77,14 @@ def start_analysis(
             language=transcription.get("language"),
             text=transcription.get("text"),
         )
+        if check_cancelled(db, project_id):
+            return {"project_id": project_id, "status": "CANCELLED", "message": "Cancelled"}
 
         # Step 3: Detect scenes
         crud.update_project_status(db, project_id, crud.models.ProjectStatus.ANALYZING)
         scenes = detect_scenes(project.source_path)
+        if check_cancelled(db, project_id):
+            return {"project_id": project_id, "status": "CANCELLED", "message": "Cancelled"}
 
         # Step 4: Detect and rank clips
         crud.update_project_status(db, project_id, crud.models.ProjectStatus.DETECTING_CLIPS)
@@ -90,39 +97,18 @@ def start_analysis(
             max_duration=settings.max_clip_duration,
             score_threshold=settings.score_threshold,
         )
+        if check_cancelled(db, project_id):
+            return {"project_id": project_id, "status": "CANCELLED", "message": "Cancelled"}
 
         # Step 5: Generate captions for each clip
         crud.update_project_status(db, project_id, crud.models.ProjectStatus.GENERATING)
         from app.services import render_service
         from app.services import scene_service as _scenes
 
-        def _words_for_segment(seg: dict) -> list:
-            """Return word-level timestamps for a segment.
-
-            If faster-whisper returned word timestamps, use them.
-            Otherwise, distribute the segment's words evenly across its
-            duration so caption boundaries still exist.
-            """
-            seg_words = seg.get("words") or []
-            if seg_words:
-                return seg_words
-            text = (seg.get("text") or "").strip()
-            toks = text.split()
-            if not toks:
-                return []
-            start = float(seg.get("start", 0))
-            end = float(seg.get("end", start + 0.1))
-            step = max(0.02, (end - start) / len(toks))
-            return [
-                {
-                    "word": tok,
-                    "start": round(start + k * step, 3),
-                    "end": round(start + (k + 1) * step, 3),
-                }
-                for k, tok in enumerate(toks)
-            ]
-
         for clip in clips:
+            if check_cancelled(db, project_id):
+                return {"project_id": project_id, "status": "CANCELLED", "message": "Cancelled"}
+
             clip_record = crud.get_clip(db, clip_id=clip["id"])
             if not clip_record or not clip_record.transcript_text:
                 continue
@@ -133,7 +119,7 @@ def start_analysis(
             clip_segments = []
 
             total_transcript_words = sum(
-                len(_words_for_segment(seg)) for seg in transcription.get("segments", [])
+                len(words_for_segment(seg)) for seg in transcription.get("segments", [])
             )
             logger.info(
                 f"Clip {clip['id']}: start={clip_start}, end={clip_end}, dur={clip_duration}, "
@@ -142,7 +128,7 @@ def start_analysis(
             )
 
             for seg in transcription.get("segments", []):
-                seg_words = _words_for_segment(seg)
+                seg_words = words_for_segment(seg)
                 cut_words = []
                 seg_matched = 0
                 seg_filtered = 0
@@ -173,8 +159,6 @@ def start_analysis(
                     "words": cut_words,
                 })
 
-
-
             if clip_segments:
                 logger.info(f"Clip {clip['id']}: generating caption from {len(clip_segments)} segments")
                 try:
@@ -196,6 +180,8 @@ def start_analysis(
                 logger.warning(f"Clip {clip['id']}: no caption segments generated")
 
         # Step 6: Ready
+        if check_cancelled(db, project_id):
+            return {"project_id": project_id, "status": "CANCELLED", "message": "Cancelled"}
         crud.update_project_status(db, project_id, crud.models.ProjectStatus.READY)
 
         return {

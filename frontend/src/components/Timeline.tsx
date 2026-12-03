@@ -56,20 +56,28 @@ export function Timeline({
     }
   };
 
+  const handleTouchMove = (e: TouchEvent) => {
+    handleMouseMove(e);
+  };
+
   const handleMouseUp = () => {
+    setDragging(null);
+  };
+
+  const handleTouchEnd = () => {
     setDragging(null);
   };
 
   React.useEffect(() => {
     window.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("mouseup", handleMouseUp);
-    window.addEventListener("touchmove", handleMouseMove as any);
-    window.addEventListener("touchend", handleMouseUp);
+    window.addEventListener("touchmove", handleTouchMove, { passive: false });
+    window.addEventListener("touchend", handleTouchEnd);
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseup", handleMouseUp);
-      window.removeEventListener("touchmove", handleMouseMove as any);
-      window.removeEventListener("touchend", handleMouseUp);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("touchend", handleTouchEnd);
     };
   }, [dragging, duration, onStartChange, onEndChange, onSeek]);
 

@@ -38,6 +38,7 @@ from app.services.clip_service import (
     _build_word_timeline,
     RETENTION_WEIGHTS,
 )
+from app.services.pipeline_utils import words_for_segment
 
 # ═══════════════════════════════════════════════════════════════════════════
 # Caption tests
@@ -442,6 +443,186 @@ def test_render_creates_valid_mp4():
         shutil.rmtree(out_dir, ignore_errors=True)
 
 
+def test_words_for_segment_with_words():
+    """words_for_segment should use existing word timestamps when available."""
+    seg = {
+        "start": 0.0,
+        "end": 5.0,
+        "text": "Hello world.",
+        "words": [
+            {"word": "Hello", "start": 0.0, "end": 1.0},
+            {"word": "world.", "start": 1.0, "end": 5.0},
+        ],
+    }
+    result = words_for_segment(seg)
+    assert len(result) == 2
+    assert result[0]["word"] == "Hello"
+    assert result[0]["start"] == 0.0
+    assert result[1]["word"] == "world."
+    assert result[1]["end"] == 5.0
+    print("  PASS: words_for_segment_with_words")
+
+
+def test_words_for_segment_without_words():
+    """words_for_segment should distribute words evenly when no timestamps."""
+    seg = {
+        "start": 0.0,
+        "end": 4.0,
+        "text": "Hello world test",
+        "words": [],
+    }
+    result = words_for_segment(seg)
+    assert len(result) == 3
+    assert result[0]["word"] == "Hello"
+    assert result[0]["start"] == 0.0
+    assert result[2]["word"] == "test"
+    assert result[2]["end"] == 4.0
+    assert result[1]["start"] > result[0]["start"]
+    assert result[1]["end"] <= result[2]["start"]
+    print("  PASS: words_for_segment_without_words")
+
+
+def test_words_for_segment_empty_text():
+    """words_for_segment should return empty list for empty text."""
+    seg = {"start": 0.0, "end": 1.0, "text": "", "words": []}
+    result = words_for_segment(seg)
+    assert result == []
+    print("  PASS: words_for_segment_empty_text")
+
+
+def test_ass_escaping_special_chars():
+    """ASS generation should handle special characters in text."""
+    segments = [
+        {
+            "start": 0.0,
+            "end": 2.0,
+            "text": "Hello, world! It's a test.",
+            "words": [
+                {"word": "Hello,", "start": 0.0, "end": 0.5},
+                {"word": "world!", "start": 0.5, "end": 1.0},
+                {"word": "It's", "start": 1.0, "end": 1.5},
+                {"word": "a", "start": 1.5, "end": 1.7},
+                {"word": "test.", "start": 1.7, "end": 2.0},
+            ],
+        },
+    ]
+    content = generate_ass(segments, video_width=1080, video_height=1920)
+    assert content, "ASS should not be empty"
+    assert "Dialogue:" in content
+    print("  PASS: ass_escaping_special_chars")
+
+
+def test_title_rejects_trailing_dots():
+    """Titles ending with .. or ... should be rejected."""
+    assert not _is_publishable_title("Title with dots...")
+    assert not _is_publishable_title("Title with double dots..")
+    print("  PASS: title_rejects_trailing_dots")
+
+
+def test_title_rejects_no_verb():
+    """Titles without a verb should be rejected (unless question)."""
+    assert not _is_publishable_title("The Archives and Records")
+    assert not _is_publishable_title("Government and Law")
+    print("  PASS: title_rejects_no_verb")
+
+
+def test_score_normalization_bounds():
+    """All dimension scores should be clamped to 0-100."""
+    sentences = [
+        {
+            "start": 0.0,
+            "end": 3.5,
+            "text": "You've registered at the course side.",
+            "reason": "punct",
+            "start_conf": 0.75,
+            "end_conf": 1.0,
+            "end_punct": True,
+        },
+    ]
+    candidate = _score_candidate(sentences, [])
+    dims = candidate["dimensions"]
+    for dim_name, score in dims.items():
+        assert 0 <= score <= 100, f"Dimension {dim_name} score {score} out of bounds"
+    print("  PASS: score_normalization_bounds")
+
+
+def test_quality_gate_rejects_too_short():
+    """Quality gate should reject clips shorter than min_duration."""
+    sentences = [
+        {
+            "start": 0.0,
+            "end": 5.0,
+            "text": "This is a complete sentence with proper ending.",
+            "reason": "punct",
+            "start_conf": 1.0,
+            "end_conf": 1.0,
+            "end_punct": True,
+        },
+    ]
+    candidate = _score_candidate(sentences, [])
+    failures = _quality_gate_failures(candidate, 12.0, 90.0)
+    assert len(failures) > 0, "Should fail duration gate for 5s clip"
+    assert any("too short" in f for f in failures)
+    print("  PASS: quality_gate_rejects_too_short")
+
+
+def test_quality_gate_rejects_too_long():
+    """Quality gate should reject clips longer than max_duration."""
+    sentences = [
+        {
+            "start": 0.0,
+            "end": 100.0,
+            "text": "This is a very long clip that exceeds the maximum duration allowed for short-form content.",
+            "reason": "punct",
+            "start_conf": 1.0,
+            "end_conf": 1.0,
+            "end_punct": True,
+        },
+    ]
+    candidate = _score_candidate(sentences, [])
+    failures = _quality_gate_failures(candidate, 12.0, 90.0)
+    assert len(failures) > 0, "Should fail duration gate for 100s clip"
+    assert any("too long" in f for f in failures)
+    print("  PASS: quality_gate_rejects_too_long")
+
+
+def test_build_word_timeline_distributes_missing_words():
+    """Word timeline should distribute words evenly when timestamps missing."""
+    segments = [
+        {
+            "start": 0.0,
+            "end": 3.0,
+            "text": "Hello world test",
+            "words": [],
+        },
+    ]
+    timeline = _build_word_timeline(segments)
+    assert len(timeline) == 3
+    assert timeline[0]["word"] == "Hello"
+    assert timeline[2]["word"] == "test"
+    assert timeline[0]["start"] >= 0.0
+    assert timeline[2]["end"] <= 3.0
+    print("  PASS: build_word_timeline_distributes_missing_words")
+
+
+def test_generate_seo_unknown_content_type():
+    """SEO generation should work with unknown content type."""
+    transcript = "This is a general discussion about various topics."
+    result = generate_seo(transcript, content_type="unknown")
+    assert "title" in result
+    assert "hashtags" in result
+    assert len(result["title"]) >= 5
+    print("  PASS: generate_seo_unknown_content_type")
+
+
+def test_generate_seo_empty_transcript():
+    """SEO generation with empty transcript should return fallback."""
+    result = generate_seo("")
+    assert result["title"] == "An Idea Worth Thinking About"
+    assert result["description"] == "A short clip from a longer discussion."
+    print("  PASS: generate_seo_empty_transcript")
+
+
 # ════════════════════════════════════════════════════════════════════════════
 # Run all tests
 # ════════════════════════════════════════════════════════════════════════════
@@ -466,6 +647,18 @@ if __name__ == "__main__":
         ("build_sentences", test_build_sentences_from_segments),
         ("ffmpeg_available", test_ffmpeg_available),
         ("render_creates_valid_mp4", test_render_creates_valid_mp4),
+        ("words_for_segment_with_words", test_words_for_segment_with_words),
+        ("words_for_segment_without_words", test_words_for_segment_without_words),
+        ("words_for_segment_empty_text", test_words_for_segment_empty_text),
+        ("ass_escaping_special_chars", test_ass_escaping_special_chars),
+        ("title_rejects_trailing_dots", test_title_rejects_trailing_dots),
+        ("title_rejects_no_verb", test_title_rejects_no_verb),
+        ("score_normalization_bounds", test_score_normalization_bounds),
+        ("quality_gate_rejects_too_short", test_quality_gate_rejects_too_short),
+        ("quality_gate_rejects_too_long", test_quality_gate_rejects_too_long),
+        ("build_word_timeline_distributes_missing_words", test_build_word_timeline_distributes_missing_words),
+        ("generate_seo_unknown_content_type", test_generate_seo_unknown_content_type),
+        ("generate_seo_empty_transcript", test_generate_seo_empty_transcript),
     ]
 
     passed = 0
