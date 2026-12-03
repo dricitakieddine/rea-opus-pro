@@ -1,0 +1,31 @@
+# Web framework
+fastapi==0.115.0
+uvicorn==0.32.1
+python-multipart==0.0.9
+
+# Database
+sqlalchemy==2.0.36
+alembic==1.13.2
+
+# Video processing
+opencv-python-headless==4.10.0.84
+scenedetect[opencv]==0.7.1
+
+# Transcription
+faster-whisper==1.1.1
+
+# Face detection
+mediapipe==1.2.2
+
+# Audio processing
+pydub==0.25.1
+numpy>=1.24.0
+
+# Subtitle generation
+pysubs2==1.7.2
+
+# Environment
+python-dotenv==1.0.1
+
+# Typing
+typing-extensions==4.12.2
