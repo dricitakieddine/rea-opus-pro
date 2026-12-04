@@ -1,24 +1,37 @@
-# REA OPUS PRO
+# Reelize
 
-An open-source AI-powered video clipping application that analyzes long videos, identifies engaging moments, and generates vertical short-form videos with synchronized captions.
+**Reelize** — An open-source AI-powered video clipping application that analyzes long videos, identifies engaging moments, and generates vertical short-form videos with synchronized captions.
 
-**Status:** v1.0.0 — Production-ready for personal/local use
+**Status:** v1.1.0 — Premium local-first video clipping platform
 
 ---
 
 ## Overview
 
-REA-OPUS PRO is a local-first AI video clipping platform. It takes long-form videos (lectures, talks, interviews, presentations) and automatically:
+Reelize takes long-form videos (lectures, talks, interviews, presentations) and automatically:
 
 1. **Transcribes** audio using local faster-whisper — no external API required
 2. **Detects scenes** using PySceneDetect
 3. **Identifies high-retention clips** using an 11-dimension scoring model with sentence-aligned boundaries
 4. **Generates captions** with karaoke-style word highlighting, burned into the video
-5. **Reframes to 9:16** with face-aware smart cropping (center-crop fallback)
+5. **Reframes to 9:16** with face-aware smart cropping
 6. **Produces SEO metadata** (titles, descriptions, hashtags) validated for publishability
 7. **Renders MP4s** at 1080×1920 H.264/AAC with loudness normalization
 
 All processing is local — no mandatory paid APIs, no cloud dependencies, no account required.
+
+---
+
+## Brand Identity
+
+| Element | Specification |
+|---------|--------------|
+| **Name** | Reelize |
+| **Tagline** | Long videos. Short stories. |
+| **Primary Color** | Muted Gold (`#d4af37`) |
+| **Background** | Warm Deep Neutral (`#0a0a0b`) |
+| **Typography** | Inter, system sans-serif |
+| **Logo** | Geometric frame + cut + play triangle |
 
 ---
 
@@ -31,7 +44,7 @@ All processing is local — no mandatory paid APIs, no cloud dependencies, no ac
 | **Clip Scoring** | 11 retention dimensions (hook, idea completeness, curiosity, information density, story momentum, payoff, standalone context, pacing, quotability, novelty, visual potential) |
 | **Quality Gates** | Hard thresholds on boundary confidence, idea completeness, standalone context, payoff strength, duration (12–90s), substance ratio, banter hits |
 | **Deduplication** | TF-IDF semantic similarity + temporal overlap removal |
-| **Captions** | Karaoke ASS format with `\k` word-level highlighting, 48pt font, yellow highlight, black outline/shadow, safe margins |
+| **Captions** | Karaoke ASS format with `\k` word-level highlighting, gold accent, black outline/shadow, safe margins |
 | **Reframing** | Face-aware 9:16 vertical crop with center-crop fallback |
 | **Rendering** | 1080×1920 H.264/AAC MP4, loudnorm=-14 LUFS, yuv420p, faststart |
 | **SEO** | Publishable titles, descriptions, hashtags from curated topic lexicon (no transcript bigrams) |
@@ -81,6 +94,8 @@ frontend/         React + TypeScript + Vite application
     pages/        Dashboard, Projects, ProjectDetail, ClipEditor, Settings
     services/     API client (api.ts)
     types/        TypeScript type definitions
+    brand.ts      Brand identity and design tokens
+    assets/       Logo, favicon, brand assets
 data/             Runtime storage (uploads, clips, SQLite database) — not in git
 ```
 
@@ -103,9 +118,10 @@ With `ERROR` and `CANCELLED` branches available at any stage.
 | Transcription | faster-whisper (CTranslate2, CPU by default) |
 | Scene Detection | PySceneDetect |
 | Video Processing | FFmpeg 9.0+, FFprobe, OpenCV (face detection fallback) |
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS, Lucide React |
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide React |
 | Downloads | yt-dlp |
-| Dedup | TF-IDF (scikit-learn-free, custom implementation) |
+| Dedup | TF-IDF (custom implementation, no heavy dependencies) |
+| Animations | Framer Motion (page transitions, staggered entries, hover states) |
 
 ---
 
@@ -124,8 +140,7 @@ Add FFmpeg to your system PATH, or configure the path in `backend/.env`.
 ```bash
 cd backend
 pip install -r requirements.txt
-cp .env.example .env
-# Edit .env if FFmpeg is not on your PATH
+cp .env.example .env  # or edit existing .env
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -167,8 +182,8 @@ Copy `backend/.env.example` to `backend/.env` and adjust as needed:
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `APP_NAME` | `Local Clipper` | Application name |
-| `APP_VERSION` | `0.1.0` | Application version |
+| `APP_NAME` | `Reelize` | Application name |
+| `APP_VERSION` | `1.1.0` | Application version |
 | `DEBUG` | `true` | Debug mode (enables verbose logging) |
 | `DATABASE_URL` | `sqlite:///./data/storage/app.db` | SQLite database path |
 | `STORAGE_PATH` | `./data` | Base storage directory |
@@ -198,13 +213,12 @@ No API keys or secrets are required — all processing runs locally.
 1. **Start the backend** — `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000` from `backend/`
 2. **Start the frontend** — `npm run dev` from `frontend/`
 3. **Open the app** — `http://localhost:5173`
-4. **Create a project** — Give it a title and description
-5. **Add a video** — Upload a file (MP4, MOV, etc.) or paste a URL (YouTube, etc.)
-6. **Analyze** — Click "Analyze" to run the full pipeline (transcription → scene detection → clip scoring → captions)
-7. **Review clips** — See detected clips with scores, content types, and durations
-8. **Render** — Render individual clips to 1080×1920 MP4 with burned-in captions
-9. **Export SEO** — Generate titles, descriptions, and hashtags for each clip
-10. **Download** — Download rendered MP4 files
+4. **Import a video** — Upload a file (MP4, MOV, etc.) or paste a URL (YouTube, etc.)
+5. **Analyze** — Click "Analyze video" to run the full pipeline (transcription → scene detection → clip scoring → captions)
+6. **Review clips** — See detected clips with scores, content types, and durations
+7. **Render** — Render individual clips to 1080×1920 MP4 with burned-in captions
+8. **Export SEO** — Generate titles, descriptions, and hashtags for each clip
+9. **Download** — Download rendered MP4 files
 
 ---
 
@@ -312,4 +326,4 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE) for detai
 
 ## Disclaimer
 
-REA-OPUS PRO is provided "as is" without warranty of any kind. No performance, virality, or engagement claims are made. Users are responsible for complying with applicable copyright and terms of service when downloading and processing videos.
+Reelize is provided "as is" without warranty of any kind. No performance, virality, or engagement claims are made. Users are responsible for complying with applicable copyright and terms of service when downloading and processing videos.

@@ -4,7 +4,7 @@ import { projectApi } from "@/services/api";
 import type { Project } from "@/types";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Shell } from "@/components/Shell";
-import { EmptyState } from "@/components/EmptyState";
+import { motion } from "framer-motion";
 
 export function Projects() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -45,11 +45,17 @@ export function Projects() {
 
   return (
     <Shell>
-      <div className="mb-8">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-8"
+      >
         <div className="flex justify-between items-start sm:items-center sm:flex-row gap-3 mb-4">
           <div>
             <h1 className="text-display">Projects</h1>
-            <p className="text-muted">Manage your video clipping projects</p>
+            <p className="text-muted">
+              Manage your video clipping projects
+            </p>
           </div>
           <button
             onClick={() => {
@@ -61,43 +67,68 @@ export function Projects() {
           </button>
         </div>
         <div className="relative w-full max-w-md">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <Search
+            className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+          />
           <input
             type="text"
-            placeholder="Search projects..."
+            placeholder="Search projects…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="input pl-10 w-full"
           />
         </div>
-      </div>
+      </motion.div>
 
       {loading ? (
-        <div className="flex items-center justify-center min-h-[400px]">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="flex items-center justify-center min-h-[400px]"
+        >
           <div className="text-center">
-            <div className="w-10 h-10 border-4 border-accent border-t-transparent rounded-full animate-spin mb-3" />
+            <div className="w-10 h-10 border-4 border-[#d4af37] border-t-transparent rounded-full animate-spin mb-3" />
             <p className="text-muted">Loading projects</p>
           </div>
-        </div>
+        </motion.div>
       ) : filtered.length === 0 ? (
-        <EmptyState
-          icon={<LayoutList className="w-8 h-8" />}
-          title="No projects found"
-          subtitle={
-            searchTerm
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="empty-state"
+        >
+          <div className="empty-icon">
+            <LayoutList className="w-8 h-8" />
+          </div>
+          <h2 className="empty-title">
+            {searchTerm ? "No projects found" : "No projects yet"}
+          </h2>
+          <p className="empty-subtitle">
+            {searchTerm
               ? "Try adjusting your search."
-              : "Upload your first long-form video to start creating shorts."
-          }
-          actionLabel="Upload video"
-          onAction={() => {
-            window.location.href = "/";
-          }}
-        />
+              : "Import your first long-form video to start creating shorts."}
+          </p>
+          <button
+            onClick={() => {
+              window.location.href = "/";
+            }}
+            className="btn-primary"
+          >
+            Import video
+          </button>
+        </motion.div>
       ) : (
-        <div className="space-y-3">
-          {filtered.map((project) => (
-            <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="space-y-3"
+        >
+          {filtered.map((project, index) => (
+            <motion.div
               key={project.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
               className="surface rounded-xl border border-border overflow-hidden hover:border-border-hover transition-colors group"
             >
               <div className="p-4">
@@ -122,7 +153,9 @@ export function Projects() {
                   <div>
                     <p className="text-caption text-muted">Duration</p>
                     <p className="text-text font-medium">
-                      {project.source_duration ? project.source_duration.toFixed(1) + "s" : "—"}
+                      {project.source_duration
+                        ? project.source_duration.toFixed(1) + "s"
+                        : "—"}
                     </p>
                   </div>
                   <div>
@@ -149,9 +182,9 @@ export function Projects() {
                   Delete
                 </button>
               </div>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       )}
     </Shell>
   );

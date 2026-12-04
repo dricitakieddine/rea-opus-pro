@@ -3,6 +3,7 @@ import { type Clip } from "@/types";
 import { Play, Trash2 } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
 import { clipApi, renderApi } from "@/services/api";
+import { motion } from "framer-motion";
 
 type ClipCardProps = {
   clip: Clip;
@@ -51,10 +52,13 @@ export function ClipCard({ clip, onUpdate, onDelete }: ClipCardProps) {
         : "Weak";
 
   return (
-    <div className="clip-card">
+    <motion.div
+      whileHover={{ y: -2 }}
+      className="clip-card"
+    >
       <div className="clip-thumbnail">
         <div className="clip-thumbnail-overlay">
-          <button className="w-10 h-10 bg-accent text-white rounded-full flex items-center justify-center">
+          <button className="w-10 h-10 bg-[#d4af37] text-[#0a0a0b] rounded-full flex items-center justify-center">
             <Play className="w-5 h-5" />
           </button>
         </div>
@@ -139,7 +143,11 @@ export function ClipCard({ clip, onUpdate, onDelete }: ClipCardProps) {
 
         {/* SEO Panel */}
         {showSEO && (
-          <div className="mt-3 pt-3 border-t border-border/50 bg-surface/50 rounded-lg p-3">
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-3 pt-3 border-t border-border/50 bg-surface/50 rounded-lg p-3"
+          >
             <h4 className="text-caption font-medium text-text mb-2">SEO</h4>
             {clip.seo_title && (
               <div className="mb-2">
@@ -163,7 +171,7 @@ export function ClipCard({ clip, onUpdate, onDelete }: ClipCardProps) {
             {clip.seo_hashtags && (
               <div className="mb-2">
                 <label className="text-caption text-muted block mb-1">Hashtags</label>
-                <p className="text-sm text-accent break-all">{clip.seo_hashtags}</p>
+                <p className="text-sm text-[#d4af37] break-all">{clip.seo_hashtags}</p>
                 <button
                   onClick={() => navigator.clipboard.writeText(clip.seo_hashtags || "")}
                   className="copy-btn text-xs mt-1"
@@ -178,9 +186,9 @@ export function ClipCard({ clip, onUpdate, onDelete }: ClipCardProps) {
                 <p className="text-sm text-text line-clamp-2">{clip.seo_description}</p>
               </div>
             )}
-          </div>
+          </motion.div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Upload, FileText, X, ChevronRight } from "lucide-react";
+import { motion } from "framer-motion";
 
 type UploadZoneProps = {
   projectId: number;
@@ -9,7 +10,7 @@ type UploadZoneProps = {
 
 export function UploadZone({ projectId, onUploadComplete }: UploadZoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  
+
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -67,7 +68,9 @@ export function UploadZone({ projectId, onUploadComplete }: UploadZoneProps) {
   };
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
       className="upload-zone"
       onDragEnter={(e) => { e.preventDefault(); }}
       onDragOver={(e) => e.preventDefault()}
@@ -86,7 +89,7 @@ export function UploadZone({ projectId, onUploadComplete }: UploadZoneProps) {
         <>
           <div className="upload-file">
             <div className="upload-file-info">
-              <FileText className="w-5 h-5 text-accent" />
+              <FileText className="w-5 h-5 text-[#d4af37]" />
               <div>
                 <div className="upload-file-name">{selectedFile.name}</div>
                 <div className="upload-file-size">
@@ -123,9 +126,9 @@ export function UploadZone({ projectId, onUploadComplete }: UploadZoneProps) {
           <div className="upload-icon">
             <Upload className="w-full h-full" />
           </div>
-          <div className="upload-title">Drop your video here</div>
+          <div className="upload-title">Import your video</div>
           <div className="upload-subtitle">
-            or <span className="text-accent font-medium cursor-pointer" onClick={() => inputRef.current?.click()}>choose a video</span>
+            or <span className="text-[#d4af37] font-medium cursor-pointer" onClick={() => inputRef.current?.click()}>choose a file</span>
           </div>
           <div className="text-caption mt-2">MP4 · MOV · MKV · WebM</div>
           <button
@@ -142,6 +145,6 @@ export function UploadZone({ projectId, onUploadComplete }: UploadZoneProps) {
           )}
         </>
       )}
-    </div>
+    </motion.div>
   );
 }

@@ -1,4 +1,5 @@
 import { type ProjectStatus } from "@/types";
+import { motion } from "framer-motion";
 
 type ProcessingStagesProps = {
   status: ProjectStatus;
@@ -55,7 +56,11 @@ export function ProcessingStages({ status, errorMessage }: ProcessingStagesProps
   const isComplete = status === "COMPLETE";
 
   return (
-    <div className="surface rounded-xl border border-border overflow-hidden">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="surface rounded-xl border border-border overflow-hidden"
+    >
       <div className="p-4 border-b border-border/50">
         <h3 className="text-heading mb-2">Processing</h3>
         <p className="text-caption">
@@ -68,19 +73,29 @@ export function ProcessingStages({ status, errorMessage }: ProcessingStagesProps
           const isActive = STAGE_ORDER.indexOf(stage) === currentIndex;
 
           return (
-            <div key={stage} className="stage-item">
+            <motion.div
+              key={stage}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: STAGE_ORDER.indexOf(stage) * 0.05 }}
+              className="stage-item"
+            >
               <div className={`stage-dot ${isDone ? "done" : isActive ? "active" : "pending"}`}>
                 {isDone ? "✓" : isActive ? "●" : "○"}
               </div>
               <span className={`stage-label ${isDone ? "done" : isActive ? "active" : "pending"}`}>
                 {STAGE_LABELS[stage]}
               </span>
-            </div>
+            </motion.div>
           );
         })}
       </div>
       {hasError && errorMessage && (
-        <div className="p-4 bg-error/10 border border-error/20 rounded-lg">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="p-4 bg-error/10 border border-error/20 rounded-lg"
+        >
           <div className="flex items-start gap-2">
             <span className="text-error">⚠</span>
             <div>
@@ -88,10 +103,14 @@ export function ProcessingStages({ status, errorMessage }: ProcessingStagesProps
               <p className="text-xs text-muted">{errorMessage}</p>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
       {isCancelled && (
-        <div className="p-4 bg-warning/10 border border-warning/20 rounded-lg">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="p-4 bg-warning/10 border border-warning/20 rounded-lg"
+        >
           <div className="flex items-start gap-2">
             <span className="text-warning">⚠</span>
             <div>
@@ -99,10 +118,14 @@ export function ProcessingStages({ status, errorMessage }: ProcessingStagesProps
               <p className="text-xs text-muted">You can restart analysis at any time.</p>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
       {isComplete && (
-        <div className="p-4 bg-success/10 border border-success/20 rounded-lg">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="p-4 bg-success/10 border border-success/20 rounded-lg"
+        >
           <div className="flex items-start gap-2">
             <span className="text-success">✓</span>
             <div>
@@ -110,8 +133,8 @@ export function ProcessingStages({ status, errorMessage }: ProcessingStagesProps
               <p className="text-xs text-muted">Your clips are ready to review.</p>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 }

@@ -1,4 +1,4 @@
-
+import { motion } from "framer-motion";
 
 type AlertProps = {
   type?: "error" | "info";
@@ -15,7 +15,12 @@ export function Alert({ type = "error", title, message, onClose }: AlertProps) {
   const v = variants[type];
 
   return (
-    <div className={`alert alert-${type} ${v.bg} ${v.border}`}>
+    <motion.div
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      className={`alert alert-${type} ${v.bg} ${v.border}`}
+    >
       <span className="alert-icon">{v.icon}</span>
       <div className="flex-1">
         <p className="text-sm font-medium {v.text}">{title}</p>
@@ -29,6 +34,6 @@ export function Alert({ type = "error", title, message, onClose }: AlertProps) {
           ✕
         </button>
       )}
-    </div>
+    </motion.div>
   );
 }

@@ -9,6 +9,7 @@ import { UploadZone } from "@/components/UploadZone";
 import { Shell } from "@/components/Shell";
 import { ClipCard } from "@/components/ClipCard";
 import { EmptyState } from "@/components/EmptyState";
+import { motion } from "framer-motion";
 
 export function ProjectDetail() {
   const { id } = useParams();
@@ -64,17 +65,27 @@ export function ProjectDetail() {
   const handleAnalyze = async () => {
     try {
       await analyzeApi.start(projectId);
-      setStatus((prev) => (prev ? { ...prev, status: "QUEUED", progress: 5, project_id: prev.project_id } : null));
+      setStatus((prev) =>
+        prev
+          ? { ...prev, status: "QUEUED", progress: 5, project_id: prev.project_id }
+          : null
+      );
       startPolling();
     } catch (err) {
-      setStatus((prev) => (prev ? { ...prev, error_message: (err as Error).message } : null));
+      setStatus((prev) =>
+        prev ? { ...prev, error_message: (err as Error).message } : null
+      );
     }
   };
 
   const handleCancel = async () => {
     try {
       await projectApi.cancel(projectId);
-      setStatus((prev) => (prev ? { ...prev, status: "CANCELLED", error_message: "Cancelled by user" } : null));
+      setStatus((prev) =>
+        prev
+          ? { ...prev, status: "CANCELLED", error_message: "Cancelled by user" }
+          : null
+      );
       loadProject();
     } catch (err) {
       console.error("Cancel failed:", err);
@@ -105,12 +116,16 @@ export function ProjectDetail() {
   if (!project) {
     return (
       <Shell>
-        <div className="flex items-center justify-center min-h-[400px]">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="flex items-center justify-center min-h-[400px]"
+        >
           <div className="text-center">
-            <div className="w-10 h-10 border-4 border-accent border-t-transparent rounded-full animate-spin mb-3" />
+            <div className="w-10 h-10 border-4 border-[#d4af37] border-t-transparent rounded-full animate-spin mb-3" />
             <p className="text-muted">Loading project</p>
           </div>
-        </div>
+        </motion.div>
       </Shell>
     );
   }
@@ -134,18 +149,22 @@ export function ProjectDetail() {
 
   return (
     <Shell showBack backLabel="Projects">
-      <div className="flex flex-col lg:flex-row gap-6">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col lg:flex-row gap-6"
+      >
         {/* Left column: Upload + Processing */}
         <div className="lg:w-1/4 flex flex-col gap-6">
           <div className="surface rounded-xl border border-border overflow-hidden">
             <div className="p-4 border-b border-border/50">
               <h3 className="text-heading mb-2">Source video</h3>
-              <p className="text-caption">Upload your long-form video</p>
+              <p className="text-caption">Import your long-form video</p>
             </div>
             <div className="p-4">
               {!project.source_filename ? (
                 <div className="space-y-4">
-                  <p className="text-caption text-muted">No video uploaded yet.</p>
+                  <p className="text-caption text-muted">No video imported yet.</p>
                   <UploadZone
                     projectId={projectId}
                     onUploadComplete={handleUploadComplete}
@@ -194,10 +213,16 @@ export function ProjectDetail() {
           </div>
 
           {project.source_filename && (
-            <ProcessingStages
-              status={project.status as ProjectStatus}
-              errorMessage={project.error_message || status?.error_message || null}
-            />
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="ProcessingStages-wrapper"
+            >
+              <ProcessingStages
+                status={project.status as ProjectStatus}
+                errorMessage={project.error_message || status?.error_message || null}
+              />
+            </motion.div>
           )}
         </div>
 
@@ -207,7 +232,9 @@ export function ProjectDetail() {
             <div className="p-4 border-b border-border/50 flex justify-between items-start sm:items-center sm:flex-row gap-3">
               <div>
                 <h1 className="text-heading">{project.title}</h1>
-                <p className="text-caption text-muted">{project.description || "No description"}</p>
+                <p className="text-caption text-muted">
+                  {project.description || "No description"}
+                </p>
               </div>
               <div className="flex items-center gap-2">
                 <StatusBadge status={project.status as ProjectStatus} />
@@ -247,7 +274,7 @@ export function ProjectDetail() {
             ) : (
               <div className="flex flex-col items-center justify-center py-12 border-2 border-border dashed rounded-xl bg-surface/50">
                 <Play className="w-12 h-12 text-border mb-3" />
-                <p className="text-muted">Upload a video to preview</p>
+                <p className="text-muted">Import a video to preview</p>
               </div>
             )}
           </div>
@@ -274,18 +301,28 @@ export function ProjectDetail() {
             </div>
 
             {project.clips && project.clips.length > 0 ? (
-              <div className="p-4">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="p-4"
+              >
                 <div className="space-y-3">
-                  {project.clips.map((clip) => (
-                    <ClipCard
+                  {project.clips.map((clip, index) => (
+                    <motion.div
                       key={clip.id}
-                      clip={clip}
-                      onUpdate={loadProject}
-                      onDelete={() => loadProject()}
-                    />
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.05 }}
+                    >
+                      <ClipCard
+                        clip={clip}
+                        onUpdate={loadProject}
+                        onDelete={() => loadProject()}
+                      />
+                    </motion.div>
                   ))}
                 </div>
-              </div>
+              </motion.div>
             ) : (
               <div className="p-8 text-center">
                 <EmptyState
@@ -310,7 +347,7 @@ export function ProjectDetail() {
             )}
           </div>
         </div>
-      </div>
+      </motion.div>
     </Shell>
   );
 }

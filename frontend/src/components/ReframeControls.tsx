@@ -1,5 +1,6 @@
 import { type Clip } from "@/types";
 import { clipApi } from "@/services/api";
+import { motion } from "framer-motion";
 
 type ReframeControlsProps = {
   clip: Clip;
@@ -28,7 +29,11 @@ export function ReframeControls({ clip, onUpdate }: ReframeControlsProps) {
   };
 
   return (
-    <div className="surface rounded-xl border border-border overflow-hidden">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="surface rounded-xl border border-border overflow-hidden"
+    >
       <div className="p-4 border-b border-border/50">
         <h3 className="text-heading mb-3">Reframe</h3>
       </div>
@@ -38,15 +43,17 @@ export function ReframeControls({ clip, onUpdate }: ReframeControlsProps) {
           <label className="field-label">Aspect ratio</label>
           <div className="ratio-toggle">
             {["9:16", "1:1", "16:9"].map((ratio) => (
-              <button
+              <motion.button
                 key={ratio}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={() => handleAspectRatio(ratio)}
                 className={`ratio-btn ${
                   clip.aspect_ratio === ratio ? "active" : ""
                 }`}
               >
                 {ratio}
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
@@ -55,7 +62,9 @@ export function ReframeControls({ clip, onUpdate }: ReframeControlsProps) {
         <div>
           <label className="field-label">Reframe mode</label>
           <div className="space-y-2">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={handleReframeToggle}
               className={`reframe-option ${
                 clip.reframe_enabled ? "active" : ""
@@ -65,7 +74,7 @@ export function ReframeControls({ clip, onUpdate }: ReframeControlsProps) {
                 type="radio"
                 checked={clip.reframe_enabled}
                 onChange={handleReframeToggle}
-                className="accent-accent"
+                className="accent-[#d4af37]"
                 readOnly
               />
               <span className="text-sm text-text">
@@ -76,10 +85,10 @@ export function ReframeControls({ clip, onUpdate }: ReframeControlsProps) {
               ) : (
                 <span className="text-xs text-muted">Inactive</span>
               )}
-            </button>
+            </motion.button>
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

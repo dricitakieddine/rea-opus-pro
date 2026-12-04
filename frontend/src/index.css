@@ -3,31 +3,32 @@
 @tailwind utilities;
 
 /* ============================================================
-   DESIGN SYSTEM — REA-OPUS PRO
+   DESIGN SYSTEM — Reelize
    Premium AI video clipping workspace
    ============================================================ */
 
 @layer base {
   :root {
-    /* Background & surfaces — deep neutrals */
-    --bg: #09090b;
-    --surface: #141417;
-    --surface-elev: #1c1c20;
-    --border: #242429;
-    --border-hover: #323239;
-    --border-focus: #d97706;
+    /* Background & surfaces — warm deep neutrals */
+    --bg: #0a0a0b;
+    --surface: #141415;
+    --surface-elev: #1c1c1d;
+    --surface-elev2: #242425;
+    --border: #242425;
+    --border-hover: #323233;
+    --border-focus: #d4af37;
 
     /* Text — high contrast */
-    --text: #f5f5f7;
+    --text: #f5f5f5;
     --text-secondary: #a1a1aa;
     --text-muted: #71717a;
-    --text-inverse: #09090b;
+    --text-inverse: #0a0a0b;
 
-    /* Accent — restrained warm amber */
-    --accent: #d97706;
-    --accent-hover: #b45309;
-    --accent-bg: rgba(217, 119, 6, 0.12);
-    --accent-border: rgba(217, 119, 6, 0.35);
+    /* Accent — muted gold */
+    --accent: #d4af37;
+    --accent-dark: #b8860b;
+    --accent-bg: rgba(212, 175, 55, 0.12);
+    --accent-border: rgba(212, 175, 55, 0.35);
 
     /* Status */
     --success: #34d399;
@@ -52,8 +53,10 @@
 
     /* Shadows — subtle */
     --shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5),
+      0 2px 4px -2px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5),
+      0 4px 6px -4px rgba(0, 0, 0, 0.3);
 
     /* Transitions */
     --transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -71,7 +74,8 @@
   body {
     background-color: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
     margin: 0;
     padding: 0;
     -webkit-font-smoothing: antialiased;
@@ -86,7 +90,7 @@
   /* Focus rings */
   *:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.4);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.4);
   }
 
   /* Scrollbar */
@@ -104,6 +108,17 @@
   ::-webkit-scrollbar-thumb:hover {
     background: var(--border-hover);
   }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 @layer components {
@@ -115,13 +130,13 @@
   }
 
   .shell-header {
-    height: 52px;
+    height: 56px;
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 1.5rem;
-    background: rgba(9, 9, 11, 0.8);
+    background: rgba(10, 10, 11, 0.8);
     backdrop-filter: blur(8px);
     position: sticky;
     top: 0;
@@ -176,7 +191,7 @@
 
   /* ===== Typography ===== */
   .text-display {
-    font-size: 2rem;
+    font-size: 2.5rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--text);
@@ -211,6 +226,14 @@
     line-height: 1.4;
   }
 
+  .text-overline {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
   /* ===== Surface ===== */
   .surface {
     background-color: var(--surface);
@@ -223,6 +246,13 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow);
+  }
+
+  .surface-elev2 {
+    background-color: var(--surface-elev2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
   }
 
   /* ===== Buttons ===== */
@@ -249,13 +279,13 @@
 
   .btn-primary {
     background-color: var(--accent);
-    color: white;
+    color: #0a0a0b;
     border-color: var(--accent);
   }
 
   .btn-primary:hover:not(:disabled) {
-    background-color: var(--accent-hover);
-    border-color: var(--accent-hover);
+    background-color: var(--accent-dark);
+    border-color: var(--accent-dark);
   }
 
   .btn-primary:active:not(:disabled) {
@@ -292,7 +322,7 @@
 
   .btn-danger:hover:not(:disabled) {
     background-color: var(--error-bg);
-    color: white;
+    color: #ffffff;
     border-color: var(--error);
   }
 
@@ -327,7 +357,7 @@
   .input:focus {
     outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
   }
 
   .input:disabled {
@@ -380,12 +410,36 @@
     border: 1px solid transparent;
   }
 
-  .badge-queued { background-color: #1e1e26; color: var(--text-secondary); border-color: var(--border); }
-  .badge-processing { background-color: rgba(52, 211, 153, 0.15); color: var(--success); border-color: var(--success-border); }
-  .badge-ready { background-color: rgba(52, 211, 153, 0.15); color: var(--success); border-color: var(--success-border); }
-  .badge-cancelled { background-color: rgba(161, 161, 170, 0.15); color: var(--text-secondary); border-color: var(--border); }
-  .badge-error { background-color: rgba(248, 113, 113, 0.15); color: var(--error); border-color: var(--error-border); }
-  .badge-pending { background-color: #1e1e26; color: var(--text-secondary); border-color: var(--border); }
+  .badge-queued {
+    background-color: #1e1e26;
+    color: var(--text-secondary);
+    border-color: var(--border);
+  }
+  .badge-processing {
+    background-color: rgba(52, 211, 153, 0.15);
+    color: var(--success);
+    border-color: var(--success-border);
+  }
+  .badge-ready {
+    background-color: rgba(52, 211, 153, 0.15);
+    color: var(--success);
+    border-color: var(--success-border);
+  }
+  .badge-cancelled {
+    background-color: rgba(161, 161, 170, 0.15);
+    color: var(--text-secondary);
+    border-color: var(--border);
+  }
+  .badge-error {
+    background-color: rgba(248, 113, 113, 0.15);
+    color: var(--error);
+    border-color: var(--error-border);
+  }
+  .badge-pending {
+    background-color: #1e1e26;
+    color: var(--text-secondary);
+    border-color: var(--border);
+  }
 
   /* ===== Card ===== */
   .card {
@@ -433,8 +487,7 @@
 
   .stage-dot.active {
     background-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
-    animation: pulse 2s infinite;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25);
   }
 
   .stage-dot.pending {
@@ -454,11 +507,6 @@
   .stage-label.active {
     color: var(--accent);
     font-weight: 600;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
   }
 
   /* ===== Score chip ===== */
@@ -554,7 +602,7 @@
 
   .upload-zone:hover {
     border-color: var(--accent);
-    background-color: rgba(217, 119, 6, 0.03);
+    background-color: rgba(212, 175, 55, 0.03);
   }
 
   .upload-icon {
@@ -768,7 +816,7 @@
 
   .clip-card.selected {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
   }
 
   .clip-thumbnail {
@@ -997,15 +1045,24 @@
 
   /* ===== Skeleton ===== */
   .skeleton {
-    background: linear-gradient(90deg, var(--surface-elev) 25%, var(--border) 50%, var(--surface-elev) 75%);
+    background: linear-gradient(
+      90deg,
+      var(--surface-elev) 25%,
+      var(--border) 50%,
+      var(--surface-elev) 75%
+    );
     background-size: 200% 100%;
     animation: skeleton 1.5s infinite;
     border-radius: 4px;
   }
 
   @keyframes skeleton {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
   }
 
   .skeleton-text {
@@ -1024,7 +1081,7 @@
       padding: 1rem;
     }
     .text-display {
-      font-size: 1.5rem;
+      font-size: 1.75rem;
     }
   }
 }

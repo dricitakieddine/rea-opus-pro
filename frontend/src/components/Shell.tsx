@@ -1,5 +1,11 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Scissors, LayoutDashboard, LayoutList, Settings, ChevronLeft } from "lucide-react";
+import {
+  LayoutDashboard,
+  LayoutList,
+  Settings,
+  ChevronLeft,
+} from "lucide-react";
+import { motion } from "framer-motion";
 
 type ShellProps = {
   children: React.ReactNode;
@@ -20,15 +26,49 @@ export function Shell({ children, showBack = false, backLabel = "Back" }: ShellP
   };
 
   return (
-    <div className="shell">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+      className="shell"
+    >
       <header className="shell-header">
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate("/")}
             className="flex items-center gap-2 p-2 rounded-md hover:bg-surface-elev transition-colors"
           >
-            <Scissors className="w-5 h-5 text-accent" />
-            <span className="font-bold text-text text-sm tracking-tight">REA-OPUS PRO</span>
+            <div className="w-5 h-5">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 32 32"
+                fill="none"
+              >
+                <rect
+                  x="6"
+                  y="6"
+                  width="20"
+                  height="20"
+                  rx="4"
+                  stroke="#d4af37"
+                  strokeWidth="2"
+                  fill="none"
+                />
+                <path
+                  d="M10 10 L22 22"
+                  stroke="#d4af37"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M14 14 L20 16 L14 18 Z"
+                  fill="#d4af37"
+                />
+              </svg>
+            </div>
+            <span className="font-bold text-text text-sm tracking-tight">
+              Reelize
+            </span>
           </button>
           {showBack && (
             <button
@@ -66,6 +106,6 @@ export function Shell({ children, showBack = false, backLabel = "Back" }: ShellP
       </header>
 
       <main className="shell-main">{children}</main>
-    </div>
+    </motion.div>
   );
 }

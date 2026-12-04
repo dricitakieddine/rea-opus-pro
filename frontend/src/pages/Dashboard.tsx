@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Play, PlayCircle, Link } from "lucide-react";
+import { Play, LayoutDashboard, PlayCircle, Link } from "lucide-react";
 import { projectApi, uploadApi, analyzeApi } from "@/services/api";
 import type { Project } from "@/types";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Shell } from "@/components/Shell";
-import { EmptyState } from "@/components/EmptyState";
+import { motion } from "framer-motion";
 
 export function Dashboard() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -44,19 +44,15 @@ export function Dashboard() {
     setDownloading(true);
 
     try {
-      // Create a new project
       const project = await projectApi.create({
         title: `Video from ${new URL(url).hostname}`,
         description: `Imported from URL: ${url}`,
       });
 
-      // Download the video from the URL
       await uploadApi.downloadUrl(project.id, url);
 
-      // Start analysis
       await analyzeApi.start(project.id);
 
-      // Redirect to project detail
       window.location.href = `/projects/${project.id}`;
     } catch (err) {
       setUrlError((err as Error).message || "Failed to download video");
@@ -68,10 +64,14 @@ export function Dashboard() {
     return (
       <Shell>
         <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center">
-            <div className="w-10 h-10 border-4 border-accent border-t-transparent rounded-full animate-spin mb-3" />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center"
+          >
+            <div className="w-10 h-10 border-4 border-[#d4af37] border-t-transparent rounded-full animate-spin mb-3" />
             <p className="text-muted">Loading projects</p>
-          </div>
+          </motion.div>
         </div>
       </Shell>
     );
@@ -80,14 +80,54 @@ export function Dashboard() {
   return (
     <Shell>
       {/* Hero */}
-      <div className="mb-8 surface-elev rounded-[20px] border border-border p-8 md:p-12">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="mb-8 surface-elev2 rounded-[20px] border border-border p-8 md:p-12"
+      >
         <div className="max-w-2xl">
-          <h1 className="text-display mb-3">Turn long videos into short-form content.</h1>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-8 h-8">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 32 32"
+                fill="none"
+              >
+                <rect
+                  x="6"
+                  y="6"
+                  width="20"
+                  height="20"
+                  rx="4"
+                  stroke="#d4af37"
+                  strokeWidth="2"
+                  fill="none"
+                />
+                <path
+                  d="M10 10 L22 22"
+                  stroke="#d4af37"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <path d="M14 14 L20 16 L14 18 Z" fill="#d4af37" />
+              </svg>
+            </div>
+            <span className="text-overline">Reelize</span>
+          </div>
+          <h1 className="text-display mb-3">
+            Turn long videos into short-form content.
+          </h1>
           <p className="text-muted mb-6 text-lg max-w-lg">
-            Upload a video or paste a URL to let REA find, reframe and caption the strongest moments.
+            Upload a video or paste a URL. Reelize finds the strongest moments,
+            reframes to 9:16, adds captions, and generates SEO metadata — all
+            locally.
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
-            <form onSubmit={handleUrlSubmit} className="flex-1 min-w-[280px]">
+            <form
+              onSubmit={handleUrlSubmit}
+              className="flex-1 min-w-[280px] relative"
+            >
               <div className="relative">
                 <input
                   type="text"
@@ -97,14 +137,16 @@ export function Dashboard() {
                   className="input pl-10 pr-10 w-full"
                   disabled={downloading}
                 />
-                <Link className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+                <Link
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                />
                 {downloading && (
                   <button
                     type="button"
                     disabled
                     className="absolute right-3 top-1/2 -translate-y-1/2 btn-ghost btn-sm"
                   >
-                    <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin text-accent" />
+                    <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin text-[#d4af37]" />
                   </button>
                 )}
               </div>
@@ -121,46 +163,73 @@ export function Dashboard() {
               >
                 {downloading ? (
                   <>
-                    Downloading…
-                    <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin text-white" />
+                    Importing…
+                    <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin" />
                   </>
                 ) : (
                   <>
-                    <PlayCircle className="w-4 h-4" /> Analyze Video
+                    <PlayCircle className="w-4 h-4" /> Import Video
                   </>
                 )}
               </button>
             </form>
             <button
-              onClick={() => window.location.href = "/projects"}
+              onClick={() => {
+                window.location.href = "/projects";
+              }}
               className="btn-secondary btn-lg"
             >
               <LayoutDashboard className="w-4 h-4 mr-2" /> View projects
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Recent projects */}
       <div className="section mb-4">
-        <h2 className="section-title">Recent projects</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="section-title">Recent projects</h2>
+          <span className="text-caption text-muted">
+            {projects.length} project{projects.length !== 1 ? "s" : ""}
+          </span>
+        </div>
       </div>
 
       {projects.length === 0 ? (
-        <EmptyState
-          icon={<LayoutDashboard className="w-8 h-8" />}
-          title="No projects yet"
-          subtitle="Upload your first long-form video or paste a URL to start creating shorts."
-          actionLabel="Upload video"
-          onAction={() => {
-            window.location.href = "/projects";
-          }}
-        />
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="empty-state"
+        >
+          <div className="empty-icon">
+            <LayoutDashboard className="w-8 h-8" />
+          </div>
+          <h2 className="empty-title">No projects yet</h2>
+          <p className="empty-subtitle">
+            Import your first long-form video or paste a URL to start creating
+            shorts.
+          </p>
+          <button
+            onClick={() => {
+              window.location.href = "/projects";
+            }}
+            className="btn-primary"
+          >
+            Import video
+          </button>
+        </motion.div>
       ) : (
-        <div className="space-y-3">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="space-y-3"
+        >
           {projects.map((project) => (
-            <div
+            <motion.div
               key={project.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: projects.indexOf(project) * 0.05 }}
               className="clip-card cursor-pointer group"
               onClick={() => {
                 window.location.href = `/projects/${project.id}`;
@@ -168,12 +237,14 @@ export function Dashboard() {
             >
               <div className="clip-thumbnail">
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <button className="w-10 h-10 bg-accent text-white rounded-full flex items-center justify-center">
+                  <button className="w-10 h-10 bg-[#d4af37] text-[#0a0a0b] rounded-full flex items-center justify-center">
                     <Play className="w-5 h-5" />
                   </button>
                 </div>
                 <div className="absolute bottom-2 left-2 bg-black/60 text-white text-[10px] px-2 py-1 rounded">
-                  {project.source_duration ? project.source_duration.toFixed(0) + "s" : "—"}
+                  {project.source_duration
+                    ? project.source_duration.toFixed(0) + "s"
+                    : "—"}
                 </div>
               </div>
               <div className="clip-body">
@@ -187,12 +258,12 @@ export function Dashboard() {
                 </div>
                 <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border/50">
                   <span className="text-caption font-medium">Open project</span>
-                  <span className="text-accent text-xs">→</span>
+                  <span className="text-[#d4af37] text-xs">→</span>
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       )}
     </Shell>
   );

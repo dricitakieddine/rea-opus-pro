@@ -26,8 +26,8 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables and .env file."""
 
     # Application
-    app_name: str = Field(default="Local Clipper", description="Application name")
-    app_version: str = Field(default="0.1.0", description="Application version")
+    app_name: str = Field(default="Reelize", description="Application name")
+    app_version: str = Field(default="1.1.0", description="Application version")
     debug: bool = Field(default=True, description="Debug mode")
 
     # Database

@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "framer-motion";
 
 type TimelineProps = {
   startTime: number;
@@ -87,7 +88,10 @@ export function Timeline({
   const rangeWidth = endPos - startPos;
 
   return (
-    <div className="timeline">
+    <motion.div
+      whileHover={{ borderColor: "var(--border-hover)" }}
+      className="timeline"
+    >
       <span className="timeline-time">{formatTime(startTime)}</span>
       <div
         ref={trackRef}
@@ -98,17 +102,19 @@ export function Timeline({
           className="timeline-range"
           style={{ left: `${startPos}%`, width: `${rangeWidth}%` }}
         />
-        <div
+        <motion.div
           className="timeline-handle"
           style={{ left: `${startPos}%` }}
           onMouseDown={(e) => handleMouseDown(e, "start")}
+          whileHover={{ scale: 1.2 }}
         />
-        <div
+        <motion.div
           className="timeline-handle"
           style={{ left: `${endPos}%` }}
           onMouseDown={(e) => handleMouseDown(e, "end")}
+          whileHover={{ scale: 1.2 }}
         />
-        <div
+        <motion.div
           className="timeline-handle"
           style={{
             left: `${playheadPos}%`,
@@ -120,6 +126,6 @@ export function Timeline({
         />
       </div>
       <span className="timeline-time">{formatTime(endTime)}</span>
-    </div>
+    </motion.div>
   );
 }

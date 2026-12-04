@@ -2,6 +2,7 @@ import React from "react";
 import { type Clip } from "@/types";
 import { Copy, RefreshCw } from "lucide-react";
 import { seoApi } from "@/services/api";
+import { motion } from "framer-motion";
 
 type SEOPanelProps = {
   clip: Clip;
@@ -50,10 +51,14 @@ export function SEOPanel({ clip, onUpdate }: SEOPanelProps) {
   };
 
   return (
-    <div className="surface p-6 rounded-xl border border-border">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="surface p-6 rounded-xl border border-border"
+    >
       <div className="flex justify-between items-start mb-4">
         <div>
-          <h3 className="font-semibold text-text">SEO &amp; Social Metadata</h3>
+          <h3 className="font-semibold text-text">SEO & Social Metadata</h3>
           <p className="text-sm text-muted">
             Generated from clip transcript. Edit as needed.
           </p>
@@ -98,7 +103,7 @@ export function SEOPanel({ clip, onUpdate }: SEOPanelProps) {
               {editing && (
                 <button
                   onClick={handleSave}
-                  className="px-4 py-2 bg-accent text-white rounded text-sm font-medium hover:bg-accent/90"
+                  className="px-4 py-2 bg-[#d4af37] text-[#0a0a0b] rounded text-sm font-medium hover:bg-[#b8860b]"
                 >
                   Save
                 </button>
@@ -106,7 +111,7 @@ export function SEOPanel({ clip, onUpdate }: SEOPanelProps) {
               {!editing && clip.seo_title && (
                 <button
                   onClick={() => handleCopy(clip.seo_title!)}
-                  className="px-3 py-2 text-accent hover:underline text-sm"
+                  className="px-3 py-2 text-[#d4af37] hover:underline text-sm"
                 >
                   <Copy className="w-4 h-4 mr-1" /> Copy
                 </button>
@@ -128,7 +133,7 @@ export function SEOPanel({ clip, onUpdate }: SEOPanelProps) {
               {editing && (
                 <button
                   onClick={handleSave}
-                  className="px-4 py-2 bg-accent text-white rounded text-sm font-medium hover:bg-accent/90"
+                  className="px-4 py-2 bg-[#d4af37] text-[#0a0a0b] rounded text-sm font-medium hover:bg-[#b8860b]"
                 >
                   Save
                 </button>
@@ -136,7 +141,7 @@ export function SEOPanel({ clip, onUpdate }: SEOPanelProps) {
               {!editing && clip.seo_description && (
                 <button
                   onClick={() => handleCopy(clip.seo_description!)}
-                  className="px-3 py-2 text-accent hover:underline text-sm"
+                  className="px-3 py-2 text-[#d4af37] hover:underline text-sm"
                 >
                   <Copy className="w-4 h-4 mr-1" /> Copy
                 </button>
@@ -159,7 +164,7 @@ export function SEOPanel({ clip, onUpdate }: SEOPanelProps) {
               {editing && (
                 <button
                   onClick={handleSave}
-                  className="px-4 py-2 bg-accent text-white rounded text-sm font-medium hover:bg-accent/90"
+                  className="px-4 py-2 bg-[#d4af37] text-[#0a0a0b] rounded text-sm font-medium hover:bg-[#b8860b]"
                 >
                   Save
                 </button>
@@ -167,7 +172,7 @@ export function SEOPanel({ clip, onUpdate }: SEOPanelProps) {
               {!editing && clip.seo_hashtags && (
                 <button
                   onClick={() => handleCopy(clip.seo_hashtags!)}
-                  className="px-3 py-2 text-accent hover:underline text-sm"
+                  className="px-3 py-2 text-[#d4af37] hover:underline text-sm"
                 >
                   <Copy className="w-4 h-4 mr-1" /> Copy
                 </button>
@@ -198,6 +203,6 @@ export function SEOPanel({ clip, onUpdate }: SEOPanelProps) {
           )}
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

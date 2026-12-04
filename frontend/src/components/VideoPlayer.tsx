@@ -1,6 +1,7 @@
 import React from "react";
 import { type Clip } from "@/types";
 import { Play, Pause, Volume2, VolumeX, Maximize, Minimize } from "lucide-react";
+import { motion } from "framer-motion";
 
 type VideoPlayerProps = {
   clip?: Clip;
@@ -16,6 +17,7 @@ export function VideoPlayer({ clip, sourcePath, aspectRatio = "16:9", onTimeUpda
   const [duration, setDuration] = React.useState(0);
   const [isMuted, setIsMuted] = React.useState(false);
   const [isFullscreen, setIsFullscreen] = React.useState(false);
+  const [showControls, setShowControls] = React.useState(true);
 
   const src =
     sourcePath ||
@@ -38,14 +40,20 @@ export function VideoPlayer({ clip, sourcePath, aspectRatio = "16:9", onTimeUpda
       setIsPlaying(false);
     };
 
+    const handleMouseMove = () => {
+      setShowControls(true);
+    };
+
     video.addEventListener("timeupdate", handleTimeUpdate);
     video.addEventListener("loadedmetadata", handleDurationChange);
     video.addEventListener("ended", handleEnded);
+    video.addEventListener("mousemove", handleMouseMove);
 
     return () => {
       video.removeEventListener("timeupdate", handleTimeUpdate);
       video.removeEventListener("loadedmetadata", handleDurationChange);
       video.removeEventListener("ended", handleEnded);
+      video.removeEventListener("mousemove", handleMouseMove);
     };
   }, [onTimeUpdate]);
 
@@ -90,7 +98,11 @@ export function VideoPlayer({ clip, sourcePath, aspectRatio = "16:9", onTimeUpda
     return (
       <div className="video-preview">
         <div className="flex flex-col items-center justify-center h-full text-muted">
-          <div className="w-12 h-12 text-border mb-3" />
+          <motion.div
+            animate={{ scale: [1, 1.05, 1] }}
+            transition={{ repeat: Infinity, duration: 2 }}
+            className="w-12 h-12 text-border mb-3"
+          />
           <p>No video available</p>
         </div>
       </div>
@@ -101,7 +113,11 @@ export function VideoPlayer({ clip, sourcePath, aspectRatio = "16:9", onTimeUpda
     aspectRatio === "9:16" ? "ratio-9-16" : aspectRatio === "1:1" ? "ratio-1-1" : "ratio-16-9";
 
   return (
-    <div className={`video-preview ${ratioClass}`}>
+    <motion.div
+      whileHover={{}}
+      className={`video-preview ${ratioClass}`}
+      onMouseEnter={() => setShowControls(true)}
+    >
       <div className="relative w-full h-full bg-black">
         <video
           ref={videoRef}
@@ -117,42 +133,48 @@ export function VideoPlayer({ clip, sourcePath, aspectRatio = "16:9", onTimeUpda
             <Play className="w-12 h-12 text-white" />
           </button>
         )}
-        <div className="video-controls">
-          <button onClick={togglePlay} className="video-control-btn">
-            {isPlaying ? (
-              <Pause className="w-5 h-5" />
-            ) : (
-              <Play className="w-5 h-5" />
-            )}
-          </button>
-          <button onClick={toggleMute} className="video-control-btn">
-            {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-          </button>
-          <div className="flex-1">
-            <input
-              type="range"
-              min="0"
-              max={duration}
-              step={0.1}
-              value={currentTime}
-              onChange={(e) => seekTo(parseFloat(e.target.value))}
-              className="w-full accent-accent cursor-pointer"
-            />
+        {showControls && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="video-controls"
+          >
+            <button onClick={togglePlay} className="video-control-btn">
+              {isPlaying ? (
+                <Pause className="w-5 h-5" />
+              ) : (
+                <Play className="w-5 h-5" />
+              )}
+            </button>
+            <button onClick={toggleMute} className="video-control-btn">
+              {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+            </button>
+            <div className="flex-1">
+              <input
+                type="range"
+                min="0"
+                max={duration}
+                step={0.1}
+                value={currentTime}
+                onChange={(e) => seekTo(parseFloat(e.target.value))}
+                className="w-full accent-[#d4af37] cursor-pointer"
+              />
+            </div>
+            <div className="text-xs text-gray-300 font-variant-numeric">
+              {Math.floor(currentTime / 60)}:{String(Math.floor(currentTime % 60)).padStart(2, "0")} /
+              {Math.floor(duration / 60)}:{String(Math.floor(duration % 60)).padStart(2, "0")}
+            </div>
+            <button onClick={toggleFullscreen} className="video-control-btn">
+              {isFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
+            </button>
+          </motion.div>
+        )}
+        {clip && (
+          <div className="absolute bottom-2 left-2 bg-black/60 text-white text-[10px] px-2 py-1 rounded">
+            {clip.start_time.toFixed(1)}s → {clip.end_time.toFixed(1)}s
           </div>
-          <div className="text-xs text-gray-300 font-variant-numeric">
-            {Math.floor(currentTime / 60)}:{String(Math.floor(currentTime % 60)).padStart(2, "0")} /
-            {Math.floor(duration / 60)}:{String(Math.floor(duration % 60)).padStart(2, "0")}
-          </div>
-          <button onClick={toggleFullscreen} className="video-control-btn">
-            {isFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
-          </button>
-        </div>
+        )}
       </div>
-      {clip && (
-        <div className="absolute bottom-2 left-2 bg-black/60 text-white text-[10px] px-2 py-1 rounded">
-          {clip.start_time.toFixed(1)}s → {clip.end_time.toFixed(1)}s
-        </div>
-      )}
-    </div>
+    </motion.div>
   );
 }

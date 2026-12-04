@@ -28,7 +28,7 @@ export function StatusBadge({ status, size = "md" }: StatusBadgeProps) {
     EXTRACTING: "Extracting",
     TRANSCRIBING: "Transcribing",
     ANALYZING: "Analyzing",
-    DETECTING_CLIPS: "Detecting Clips",
+    DETECTING_CLIPS: "Detecting clips",
     RANKING: "Ranking",
     GENERATING: "Generating",
     READY: "Ready",

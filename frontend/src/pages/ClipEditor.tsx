@@ -8,7 +8,7 @@ import { VideoPlayer } from "@/components/VideoPlayer";
 import { Timeline } from "@/components/Timeline";
 import { ReframeControls } from "@/components/ReframeControls";
 import { Shell } from "@/components/Shell";
-import { Alert } from "@/components/Alert";
+import { motion } from "framer-motion";
 
 export function ClipEditor() {
   const { id } = useParams();
@@ -47,8 +47,10 @@ export function ClipEditor() {
         start_time: trimStart,
         end_time: trimEnd,
       });
-      setClip((prev) => (prev ? { ...prev, start_time: trimStart, end_time: trimEnd } : prev));
-      setRendered(false); // Re-render needed after trim change
+      setClip((prev) =>
+        prev ? { ...prev, start_time: trimStart, end_time: trimEnd } : prev
+      );
+      setRendered(false);
     } catch (err) {
       setError(`Failed to update trim: ${(err as Error).message}`);
     }
@@ -102,12 +104,16 @@ export function ClipEditor() {
   if (loading || !clip) {
     return (
       <Shell>
-        <div className="flex items-center justify-center min-h-[400px]">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="flex items-center justify-center min-h-[400px]"
+        >
           <div className="text-center">
-            <div className="w-10 h-10 border-4 border-accent border-t-transparent rounded-full animate-spin mb-3" />
+            <div className="w-10 h-10 border-4 border-[#d4af37] border-t-transparent rounded-full animate-spin mb-3" />
             <p className="text-muted">Loading clip</p>
           </div>
-        </div>
+        </motion.div>
       </Shell>
     );
   }
@@ -115,10 +121,23 @@ export function ClipEditor() {
   return (
     <Shell showBack backLabel="Project">
       {error && (
-        <Alert type="error" title={error} onClose={() => setError(null)} />
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="alert alert-error"
+        >
+          <span className="alert-icon">⚠</span>
+          <div className="flex-1">
+            <p className="text-sm font-medium text-error">{error}</p>
+          </div>
+        </motion.div>
       )}
 
-      <div className="flex flex-col lg:flex-row gap-6">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col lg:flex-row gap-6"
+      >
         {/* Left: Video preview + timeline */}
         <div className="lg:w-2/3 flex flex-col gap-4">
           <div className="surface rounded-xl border border-border overflow-hidden flex flex-col">
@@ -203,10 +222,10 @@ export function ClipEditor() {
               <div className="flex items-center justify-between">
                 <span className="text-sm text-text">Burn captions into video</span>
                 <button
-                  className="relative w-14 h-7 bg-accent rounded-full p-0.5 transition-colors"
+                  className="relative w-14 h-7 bg-[#d4af37] rounded-full p-0.5 transition-colors"
                   disabled
                 >
-                  <span className="block w-5 h-5 rounded-full bg-white shadow transition-transform translate-x-7" />
+                  <span className="block w-5 h-5 rounded-full bg-[#0a0a0b] shadow transition-transform translate-x-7" />
                 </button>
               </div>
               <div>
@@ -248,7 +267,7 @@ export function ClipEditor() {
               >
                 {isRendering ? (
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin text-white" />
+                    <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin" />
                     <span>Rendering MP4...</span>
                   </div>
                 ) : rendered ? (
@@ -273,7 +292,7 @@ export function ClipEditor() {
           {/* SEO Panel */}
           <div className="surface rounded-xl border border-border overflow-hidden">
             <div className="p-4 border-b border-border/50 flex justify-between items-center">
-              <h3 className="text-heading">SEO &amp; social</h3>
+              <h3 className="text-heading">SEO & social</h3>
               <button
                 onClick={handleGenerateSEO}
                 disabled={!clip.transcript_text}
@@ -370,7 +389,7 @@ export function ClipEditor() {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </Shell>
   );
 }
