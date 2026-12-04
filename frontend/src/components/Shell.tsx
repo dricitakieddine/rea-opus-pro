@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   FolderKanban,
   Settings,
   ChevronLeft,
+  Menu,
+  X,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Logo } from "./Logo";
@@ -15,12 +18,16 @@ type ShellProps = {
 };
 
 export function Shell({ children, showBack = false, backLabel = "Back" }: ShellProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
   const isDashboard = location.pathname === "/";
   const isProjects = location.pathname === "/projects";
   const isSettings = location.pathname === "/settings";
+
+  const handleBack = () => navigate(-1);
+  const toggleMenu = () => setMenuOpen(!menuOpen);
 
   return (
     <motion.div
@@ -36,15 +43,43 @@ export function Shell({ children, showBack = false, backLabel = "Back" }: ShellP
           </div>
           {showBack && (
             <button
-              onClick={() => navigate(-1)}
+              onClick={handleBack}
               className="btn btn-ghost btn-sm hidden md:flex items-center gap-1.5"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>{backLabel}</span>
             </button>
           )}
+          {menuOpen && (
+            <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+              <div className="bg-white p-6 w-full rounded-lg">
+                <button
+                  onClick={() => setMenuOpen(false)}
+                  className="mt-4 bg-red-500 text-white px-4 py-2 rounded"
+                >
+                  Close
+                </button>
+                <div className="flex flex-col space-y-2 mt-6">
+                  <button className="text-center py-2">Overview</button>
+                  <button className="text-center py-2">Projects</button>
+                  <button className="text-center py-2">Settings</button>
+                </div>
+              </div>
+            </div>
+          )}
+          <button
+            onClick={() => toggleMenu()}
+            className="ml-2"
+          >
+            {menuOpen ? (
+              <X className="w-4 h-4" />
+            ) : (
+              <Menu className="w-4 h-4" />
+            )}
+          </button>
         </div>
-        <nav className="shell-nav flex items-center gap-1">
+
+        <nav className="shell-nav flex flex-col md:flex-row items-center gap-1 md:gap-0.5">
           <button
             onClick={() => navigate("/")}
             className={`nav-item ${isDashboard ? "active" : ""}`}
